@@ -1,0 +1,53 @@
+{
+  "name": "JalMitra (AG-02) — Precision Irrigation & Water-Use Optimization",
+  "short_name": "JalMitra",
+  "description": "Farmer-friendly precision irrigation and water-use optimization for Tomato and Onion with on-device AI/ML, FAO-56 scheduling, and offline-ready SMS advisories.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f7f2",
+  "theme_color": "#144929",
+  "lang": "en",
+  "categories": ["agriculture", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Overview & AI Insights",
+      "short_name": "Overview",
+      "url": "./index.html#overview",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "7-Day Schedule",
+      "short_name": "Schedule",
+      "url": "./index.html#schedule",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Anomaly Guard",
+      "short_name": "Alerts",
+      "url": "./index.html#anomaly",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

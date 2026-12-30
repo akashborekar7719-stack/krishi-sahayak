@@ -1,0 +1,22 @@
+{
+  "name": "jalmitra-ag02",
+  "version": "2.0.0",
+  "description": "JalMitra (AG-02) — Precision Irrigation & Water-Use Optimization PWA with Offline On-Device + Server-Side AI/ML for TechFiesta 2027 (PICT, Pune)",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "train": "python engine/train_models.py",
+    "verify:engine": "python engine/verify_engine.py",
+    "test": "node --test tests/integration.test.mjs",
+    "verify": "npm run train && npm run verify:engine && npm test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "license": "MIT"
+}

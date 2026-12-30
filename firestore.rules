@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function validCrop(crop) {
+      return crop in ['tomato', 'onion'];
+    }
+
+    function validStage(stage) {
+      return stage in ['initial', 'development', 'mid', 'late'];
+    }
+
+    // Plots: strictly owner-only, create restricted to Tomato or Onion only
+    match /plots/{plotId} {
+      allow read: if isOwner(resource.data.ownerUid);
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validCrop(request.resource.data.crop)
+        && validStage(request.resource.data.stage)
+        && request.resource.data.areaAcres is number
+        && request.resource.data.areaAcres > 0
+        && request.resource.data.areaAcres <= 100;
+      allow update: if isOwner(resource.data.ownerUid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && validCrop(request.resource.data.crop)
+        && validStage(request.resource.data.stage);
+      allow delete: if isOwner(resource.data.ownerUid);
+
+      // Immutable irrigation & sensor logs (append-only)
+      match /logs/{logId} {
+        allow read: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid);
+        allow create: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid)
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
+
+      // Immutable What-If scenarios (append-only)
+      match /scenarios/{scenarioId} {
+        allow read: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid);
+        allow create: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid)
+          && request.resource.data.ownerUid == request.auth.uid
+          && validCrop(request.resource.data.crop);
+        allow update, delete: if false;
+      }
+
+      // Alerts: one-way resolve only (false -> true), never reopen or delete
+      match /alerts/{alertId} {
+        allow read: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid);
+        allow create: if isOwner(get(/databases/$(database)/documents/plots/$(plotId)).data.ownerUid)
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.resolved == false;
+        allow update: if isOwner(resource.data.ownerUid)
+          && resource.data.resolved == false
+          && request.resource.data.resolved == true
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.mlLabel == resource.data.mlLabel
+          && request.resource.data.message == resource.data.message;
+        allow delete: if false;
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
